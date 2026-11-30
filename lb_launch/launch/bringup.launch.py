@@ -1,11 +1,12 @@
 """Safe public entry point for the Phase 2 mock bench or Phase 4.1 sensor bench."""
 
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, LogInfo
+from launch.actions import DeclareLaunchArgument, GroupAction, IncludeLaunchDescription, LogInfo
 from launch.conditions import IfCondition, UnlessCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
-from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
+from launch.substitutions import EqualsSubstitution, LaunchConfiguration, PathJoinSubstitution
 from launch_ros.substitutions import FindPackageShare
+from launch_ros.actions import Node
 
 
 def generate_launch_description() -> LaunchDescription:
@@ -23,6 +24,9 @@ def generate_launch_description() -> LaunchDescription:
     return LaunchDescription(
         [
             DeclareLaunchArgument("use_sim_time", default_value="false"),
+            DeclareLaunchArgument("bench", default_value="mock", choices=["mock", "development"]),
+            DeclareLaunchArgument("motor_device_id", default_value="1"),
+            DeclareLaunchArgument("rev_client_port", default_value="52714"),
             DeclareLaunchArgument("use_mock_hardware", default_value="true"),
             DeclareLaunchArgument("enable_motors", default_value="false"),
             DeclareLaunchArgument("enable_zed", default_value="false"),
@@ -62,6 +66,7 @@ def generate_launch_description() -> LaunchDescription:
             ),
             DeclareLaunchArgument("mock_communication_loss_after_reads", default_value="-1"),
             DeclareLaunchArgument("mock_command_timeout_s", default_value="0.25"),
+            GroupAction(condition=IfCondition(EqualsSubstitution(LaunchConfiguration("bench"), "mock")), actions=[
             IncludeLaunchDescription(
                 PythonLaunchDescriptionSource(bench_launch),
                 # The Phase 1/2 bench includes an explicitly synthetic webcam
@@ -91,6 +96,13 @@ def generate_launch_description() -> LaunchDescription:
                     "calibration_file": LaunchConfiguration("webcam_calibration_file"),
                     "detector_config": LaunchConfiguration("webcam_detector_config"),
                 }.items(),
+            ),
+            ]),
+            Node(
+                package="lb_hardware", executable="encoder_bench.py", output="screen",
+                condition=IfCondition(EqualsSubstitution(LaunchConfiguration("bench"), "development")),
+                parameters=[{"device_id": LaunchConfiguration("motor_device_id"),
+                             "client_port": LaunchConfiguration("rev_client_port")}],
             ),
             LogInfo(
                 condition=IfCondition(enable_apriltags),

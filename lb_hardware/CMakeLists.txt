@@ -24,6 +24,7 @@ install(
   PATTERN "*.pyc" EXCLUDE
 )
 install(DIRECTORY include/ DESTINATION include)
+install(PROGRAMS scripts/encoder_bench.py DESTINATION lib/${PROJECT_NAME})
 install(TARGETS lb_drive_transport
   ARCHIVE DESTINATION lib
   LIBRARY DESTINATION lib
@@ -81,6 +82,7 @@ if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)
   ament_lint_auto_find_test_dependencies()
   ament_add_pytest_test(phase2_contract test/test_phase2_contract.py)
+  ament_add_pytest_test(encoder_bench test/test_encoder_bench.py)
 endif()
 
 ament_export_include_directories(include)

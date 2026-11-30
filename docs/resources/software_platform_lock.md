@@ -26,6 +26,30 @@ that the installed SDK package works with the robot's 39.2.1 patch release.
 `config/platform.env` describes a software baseline, not proof that the CUDA,
 SDK, or wrapper patches were installed and tested on this robot.
 
+## Development host and motor-controller bench
+
+Observed on the x86_64 development computer on 2026-11-30. These are
+inventory observations, not new robot-image requirements or a validated
+motor-control stack.
+
+| Component | Observed version or status | Scope |
+|---|---|---|
+| Ubuntu | 24.04.5 LTS | Development host; matches the 24.04 development baseline. |
+| Kernel | 7.0.0-44-generic | Development host; the Jetson kernel baseline above is separate. |
+| ROS 2 Jazzy `ros-base` | `0.11.0-1noble.20261105.164630` | Installed development-host Debian package. |
+| ROS 2 Jazzy `ros2-control` | `4.50.0-1noble.20261105.150451` | Installed development-host Debian package. |
+| REV Hardware Client 2 | `1.5.0` | Installed development-host Debian package `rev-robotics-rev-hardware-client`; not a pinned project dependency. |
+| SPARK MAX controller firmware | `26.1.5` | User reported in REV Hardware Client 2 on 2026-11-30; an update is offered but has not been applied. |
+| REVLib | Unknown / not specified | No version selected or verified for the motor-control integration. |
+| Drive MCU firmware | Not selected | Placeholder only; no implemented drive firmware. |
+
+The user reported that the client opens and displays the connected controller's
+firmware after correcting a root-only client window directory. A firmware
+update is available; the installed version has not been changed. On 2026-11-30
+the user reported that both primary encoder position and velocity traces
+responded to manually turning the motor in the client. This verifies the
+reported bench observation, not ROS integration, calibration, or motor control.
+
 ## Sensor integration
 
 - **Depth/IMU camera:** Stereolabs ZED Mini, connected to a dedicated USB 3 Type-A port.
